@@ -1,0 +1,67 @@
+body {
+	background : #ddddff;
+}
+
+.menubar {
+	display : table;
+	table-layout : fixed;
+	width : 100%;
+	border-spacing:2px 0;
+	margin-bottom : 0.3em;
+}
+
+
+.menubar a {
+	display : table-cell;
+	border : 1px solid #444444;
+	border-radius : 4px;
+	text-align : center;
+	text-Decoration : none;
+	vertical-align : middle;
+	height : 2.2em;
+	background : linear-gradient(#ffffff, #eef0ff);
+	background : -webkit-gradient(linear, left top, left bottom, from(#ffffff), to(#eef0ff));
+}
+
+.menubar a:hover {
+	background : #ffcccc;
+}
+
+.homelink a {
+	display : block;
+	text-decoration : none;
+	line-height : 2em;
+	font-size : x-large;
+	border : 1px solid #cccccc;
+	margin-bottom : 0.12em;
+	border-radius : 6px;
+	color : #ffffff;
+	background : #4444aa;
+}
+
+.mainbox {
+	width : 800px;
+	border : 2px solid #ff4400;
+}
+
+h1 {
+	border : 1px solid #000000;
+	border-radius : 4px;
+	background : #446688;
+	background : linear-gradient(#6688aa, #446688);
+	background : -webkit-gradient(linear, left top, left bottom, from(#6688aa), to(446688));
+	color : #ffffff;
+	margin-top : 0px;
+}
+
+.my_afi_btn {
+	width:98%;
+	background : #fcf4ff;
+	border : 1px solid #000000;
+	border-radius : 8px;
+	padding-left : 1px;
+	padding-right:1px;
+	padding-top : 8px;
+	padding-bottom : 6px;
+	filter: drop-shadow(2px 2px 2px rgba(64,64,64,0.8));
+}

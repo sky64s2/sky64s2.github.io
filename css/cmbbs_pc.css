@@ -1,0 +1,105 @@
+@charset "shift-jis";
+/*‘S”Ê*/
+* {
+	line-height  : 1.2em;
+}
+
+body {
+	background :#ffdddd;
+}
+
+.iehack {
+	text-align:center;
+}
+
+.mainpage {
+	margin: 0 auto;
+	text-align:left;
+	width:480px;
+	border: 2px solid #cc0000;
+	padding : 0;
+}
+
+h1 {
+	text-align:center;
+	background:#ff4466;
+	font-size:xx-large;
+	border-top:1px solid #ff0000;
+	border-bottom:1px solid #ff0000;
+	color:#ffffff;
+	margin : 0;
+}
+
+h1 a {
+	text-decoration:none;
+	color:#ffffff;
+}
+
+h2 {
+	text-align:center;
+	background:#ffccdd;
+	font-size:large;
+	border-top:1px solid #ff0000;
+	border-bottom:1px solid #ff0000;
+	color : #992266;
+}
+
+.btnbar {
+	display : table;
+	width   : 100%;
+	table-layout:fixed;
+	border-spacing:4px 0;
+	border-collapse:separate;
+}
+
+.btnbar a {
+	vertical-align : middle;
+	height : 2em;
+	text-decoration : none;
+	text-align : center;
+	display : table-cell;
+	background : #ffffff;
+	border  : 1px solid #666666;
+	border-radius :8px;
+}
+
+.btnbar a:hover {
+	background : #ffcccc;
+}
+
+.btnbar2 {
+	display : table;
+	width   : 100%;
+	table-layout:fixed;
+	border-spacing:4px 0;
+	border-collapse:separate;
+}
+
+.btnbar2 span {
+	text-align : center;
+	vertical-align : middle;
+	height : 2em;
+	display : table-cell;
+	background : #ffffff;
+	border  : 1px solid #666666;
+	border-radius :8px;
+}
+
+.btnbar2 span a{
+	text-decoration : none;
+	display : block;
+	line-height : 2em;
+}
+
+.btnbar2 span:hover {
+	background : #ffcccc;
+}
+
+.pager br {
+	display : none;
+}
+
+textarea {
+	width :400px;
+}
+

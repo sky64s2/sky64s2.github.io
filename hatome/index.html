@@ -1,0 +1,103 @@
+<html>
+<head>
+<meta charset="utf-8">
+<title>ハトメピッチ計算</title>
+<style>
+input {
+	border : 1px solid #000000;
+	background-color : #ffffee;
+} 
+
+button {
+	background-color : #ffff88;
+	border : 1px solid #000000;
+	font-size : large;
+	padding : 4px;
+
+}
+</style>
+</head>
+<body>
+<h1>ハトメピッチ計算くん</h1>
+
+<script>
+
+//値を5間隔で丸める
+function myRound5(v)
+{
+	var v2 = v - (Math.floor(v/10)*10);
+	
+	if (v2 > 6.66) return  Math.floor(v/10) * 10 +10 ;
+	if (v2 > 3.33) return  Math.floor(v/10) * 10 +5 ;
+	return Math.floor(v/10) * 10;
+}
+
+function keisan()
+{
+	var L = document.getElementById("in_L").value;
+	var W = document.getElementById("in_W").value;
+	var P = document.getElementById("in_P").value;
+	var S = Number(document.getElementById("in_S").value);
+
+	L2 = L - (S*2);
+	W2 = W - (S*2);
+
+	if (document.getElementById("cb_P1").checked) {
+		var lp = L2 / Math.round(L2 / P);
+		var wp = W2 / Math.round(W2 / P);
+	} else {
+		var lp = L2 / Math.ceil(L2 / P);
+		var wp = W2 / Math.ceil(W2 / P);
+	}
+	
+
+	rfunc = Math.round;
+	if (document.getElementById("cb_P2").checked) rfunc = myRound5;
+	
+
+	s = "Lピッチ=" + Math.round(lp) + " : " + "Wピッチ=" + Math.round(wp) + "<br><br>";
+	
+	s = s + "L:";
+	n=(S);
+	while (n<L) {
+		s = s + rfunc(n) + ", ";
+
+		n += lp;
+	}
+	s = s + "<br><br>";
+
+
+	s = s + "W:";
+	n=S;
+	while (n<W) {
+		s = s + rfunc(n) + ", ";
+		n += wp;
+	}
+	s = s + "<br><br>";
+
+	
+	document.getElementById("kekka").innerHTML= s;
+
+}
+
+</script>
+
+
+<div>
+・長さ(L)<input id="in_L"><br>
+・幅(W)<input id="in_W"><br>
+・目標ピッチ(P)<input id="in_P" value="500"><br>
+・端から最初のハトメ位置(S)<input id="in_S" value="60"><br>
+
+・<input type="checkbox" id="cb_P1">割り切れないとき目標ピッチ以上を許容する(P1)<br>
+・<input type="checkbox" id="cb_P2">結果を5間隔で丸める(P2)<br>
+ <button onclick="keisan()">計算</button><br>
+</div>
+<div id="kekka" style="font-size:x-large;background-color:#ffeeee;">
+計算結果がここに表示されます
+</div>
+
+
+
+</body>
+</html>

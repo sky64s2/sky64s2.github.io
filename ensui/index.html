@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"> 
+<title>円錐台展開</title>
+<style>
+input {
+	border : 1px solid #000000;
+	background-color : #ffffee;
+} 
+
+</style>
+
+</head>
+<body>
+
+
+<form>
+<img src="./fig1.png" style="width:50%;">
+<p>p1=<input id="id_p1" type="tel"></p>
+<p>p2=<input id="id_p2" type="tel"></p>
+<p>h= <input id="id_h" type="tel"></p>
+<p>
+<input type="button" value="計算する" onclick="ensuidai();">&nbsp;
+<input type="reset" value="リセット"><br>
+</p>
+</form>
+
+<hr>
+<img src="./fig2.png" style="width:50%;">
+
+<p>
+中心からr1までの距離(e)=<input id="id_e" type="tel">
+</p>
+<p>
+扇形の幅(d)=<input id="id_d" type="tel">
+</p>
+<p>
+扇形の角度(θ)=<input id="id_th" type="tel">
+</p>
+
+
+
+
+<script>
+
+function ensuidai() {
+	var r1, r2, h, c, d, e, th;
+	
+	r1 = id_p1.value / 2.0;
+	r2 = id_p2.value / 2.0;
+	h  = id_h.value;
+	
+	c = r2 - r1;
+	d = Math.sqrt(h * h + c * c);
+	
+	e = (d * r1) / c;
+	th = (r1 * 360.0) / e;
+	
+	id_e.value = e;
+	id_d.value = d;
+	id_th.value = th;
+}
+
+
+</script>
+
+
+</body>
+
+</html>
