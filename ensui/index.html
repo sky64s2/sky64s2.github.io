@@ -1,71 +1,466 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8"> 
-<title>円錐台展開</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>円錐台 展開図作成ツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-input {
-	border : 1px solid #000000;
-	background-color : #ffffee;
-} 
+  :root{
+    --navy-deep:#0A1A2B;
+    --navy-panel:#0F2439;
+    --navy-line:#1C3B57;
+    --grid-line:#15304A;
+    --cyan:#6FD3F7;
+    --cyan-dim:#3E7C96;
+    --amber:#FFB454;
+    --paper:#EFE9DA;
+    --paper-dim:#9FB3C4;
+    --danger:#FF6B5E;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:var(--navy-deep);
+    color:var(--paper);
+    font-family:"Zen Kaku Gothic New", sans-serif;
+  }
+  body{
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-color: var(--navy-deep);
+  }
+  .app{ max-width:1180px; margin:0 auto; padding:22px 18px 40px; }
 
+  .titleblock{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2px solid var(--cyan-dim);
+    padding-bottom:14px; margin-bottom:20px;
+    flex-wrap:wrap; gap:10px;
+  }
+  .titleblock h1{
+    font-size:22px; letter-spacing:.06em; margin:0;
+    font-weight:900; color:var(--paper);
+  }
+  .titleblock h1 span{ color:var(--cyan); }
+  .titleblock .meta{
+    font-family:"JetBrains Mono", monospace;
+    font-size:11px; color:var(--paper-dim); text-align:right; line-height:1.6;
+    letter-spacing:.03em;
+  }
+
+  .layout{ display:grid; grid-template-columns: 300px 1fr; gap:20px; }
+  @media (max-width: 880px){ .layout{ grid-template-columns: 1fr; } }
+
+  .panel{
+    background:var(--navy-panel);
+    border:1px solid var(--navy-line);
+    border-radius:2px;
+    position:relative;
+  }
+  .panel::before{
+    content:""; position:absolute; top:8px; left:8px; right:8px; bottom:8px;
+    border:1px solid var(--navy-line); pointer-events:none; opacity:.5;
+  }
+  .panel-inner{ padding:20px; }
+
+  .sec-label{
+    font-family:"JetBrains Mono", monospace;
+    font-size:11px; letter-spacing:.14em; color:var(--cyan);
+    text-transform:uppercase; margin:0 0 12px; display:flex; align-items:center; gap:8px;
+  }
+  .sec-label::after{ content:""; flex:1; height:1px; background:var(--navy-line); }
+
+  .field{ margin-bottom:16px; }
+  .field label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-size:13px; color:var(--paper-dim); margin-bottom:6px;
+  }
+  .field label b{ color:var(--paper); font-weight:500; }
+  .field .unit{ font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--cyan-dim); }
+  .field input[type=number]{
+    width:100%; background:var(--navy-deep); border:1px solid var(--navy-line);
+    color:var(--cyan); font-family:"JetBrains Mono", monospace; font-size:17px;
+    padding:9px 10px; border-radius:2px; outline:none; transition:border-color .15s;
+  }
+  .field input[type=number]:focus{ border-color:var(--cyan); }
+
+  .seam-row{
+    display:flex; align-items:center; gap:10px; margin-top:4px;
+    border-top:1px dashed var(--navy-line); padding-top:14px;
+  }
+  .seam-row input[type=checkbox]{ accent-color:var(--cyan); width:15px; height:15px; }
+  .seam-row label{ font-size:13px; color:var(--paper-dim); flex:1; }
+  .seam-row input[type=number]{
+    width:70px; background:var(--navy-deep); border:1px solid var(--navy-line);
+    color:var(--cyan); font-family:"JetBrains Mono", monospace; font-size:13px;
+    padding:5px 6px; border-radius:2px;
+  }
+
+  .results{ margin-top:18px; }
+  .result-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:"JetBrains Mono", monospace; font-size:12.5px;
+    padding:7px 0; border-bottom:1px solid var(--navy-line);
+  }
+  .result-row .k{ color:var(--paper-dim); }
+  .result-row .v{ color:var(--amber); font-weight:700; }
+  .result-row .v small{ color:var(--paper-dim); font-weight:400; margin-left:2px;}
+
+  #warning{
+    display:none; margin-top:14px; padding:10px 12px; font-size:12px;
+    border:1px solid var(--danger); color:var(--danger); border-radius:2px;
+    background:rgba(255,107,94,.08); line-height:1.5;
+  }
+
+  .panel-drawing .panel-inner{ display:flex; flex-direction:column; height:100%; }
+  .drawing-head{
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;
+  }
+  .drawing-title{ font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--paper-dim); letter-spacing:.08em;}
+  .drawing-title b{ color:var(--cyan);}
+  .actions{ display:flex; gap:8px; }
+  .btn{
+    font-family:"JetBrains Mono", monospace; font-size:11px; letter-spacing:.05em;
+    background:transparent; border:1px solid var(--cyan-dim); color:var(--cyan);
+    padding:7px 12px; border-radius:2px; cursor:pointer; transition:.15s;
+  }
+  .btn:hover{ background:var(--cyan); color:var(--navy-deep); border-color:var(--cyan);}
+
+  .canvas-wrap{
+    flex:1; display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(circle at center, rgba(111,211,247,.05), transparent 70%);
+    border:1px solid var(--navy-line);
+    min-height:520px;
+    overflow:hidden;
+  }
+  #drawing{ width:100%; height:100%; max-height:640px; }
+
+  .footnote{
+    font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--paper-dim);
+    margin-top:10px; letter-spacing:.03em; opacity:.8;
+  }
 </style>
-
 </head>
 <body>
+<div class="app">
 
+  <div class="titleblock">
+    <h1>円錐台<span>展開図</span>作成ツール</h1>
+    <div class="meta">
+      TAPER SHELL — FLAT PATTERN GENERATOR<br>
+      SCALE: AUTO&nbsp;&nbsp;UNIT: mm
+    </div>
+  </div>
 
-<form>
-<img src="./fig1.png" style="width:50%;">
-<p>p1=<input id="id_p1" type="tel"></p>
-<p>p2=<input id="id_p2" type="tel"></p>
-<p>h= <input id="id_h" type="tel"></p>
-<p>
-<input type="button" value="計算する" onclick="ensuidai();">&nbsp;
-<input type="reset" value="リセット"><br>
-</p>
-</form>
+  <div class="layout">
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <div class="panel-inner">
+        <p class="sec-label">寸法入力</p>
 
-<hr>
-<img src="./fig2.png" style="width:50%;">
+        <div class="field">
+          <label><b>上部直径</b> <span class="unit">Φ TOP</span></label>
+          <input type="number" id="topD" value="100" min="0" step="1">
+        </div>
+        <div class="field">
+          <label><b>下部直径</b> <span class="unit">Φ BOTTOM</span></label>
+          <input type="number" id="bottomD" value="200" min="0" step="1">
+        </div>
+        <div class="field" style="margin-bottom:6px;">
+          <label><b>高さ</b> <span class="unit">HEIGHT</span></label>
+          <input type="number" id="height" value="120" min="0.01" step="1">
+        </div>
 
-<p>
-中心からr1までの距離(e)=<input id="id_e" type="tel">
-</p>
-<p>
-扇形の幅(d)=<input id="id_d" type="tel">
-</p>
-<p>
-扇形の角度(θ)=<input id="id_th" type="tel">
-</p>
+        <div class="seam-row">
+          <input type="checkbox" id="seamOn">
+          <label for="seamOn">つなぎしろを追加</label>
+          <input type="number" id="seamW" value="15" min="0" step="1">
+        </div>
 
+        <div id="warning"></div>
 
+        <div class="results" id="results"></div>
+      </div>
+    </div>
 
+    <!-- DRAWING PANEL -->
+    <div class="panel panel-drawing">
+      <div class="panel-inner">
+        <div class="drawing-head">
+          <div class="drawing-title">FLAT PATTERN — <b>展開図</b></div>
+          <div class="actions">
+            <button class="btn" id="downloadBtn">SVG ダウンロード</button>
+            <button class="btn" id="printBtn">印刷</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <svg id="drawing" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="footnote">※ 板厚は考慮していません（芯線基準）。実際の加工では板厚・曲げしろを別途調整してください。</div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
+const $ = id => document.getElementById(id);
+const svgNS = "http://www.w3.org/2000/svg";
+const svg = $('drawing');
 
-function ensuidai() {
-	var r1, r2, h, c, d, e, th;
-	
-	r1 = id_p1.value / 2.0;
-	r2 = id_p2.value / 2.0;
-	h  = id_h.value;
-	
-	c = r2 - r1;
-	d = Math.sqrt(h * h + c * c);
-	
-	e = (d * r1) / c;
-	th = (r1 * 360.0) / e;
-	
-	id_e.value = e;
-	id_d.value = d;
-	id_th.value = th;
+function fmt(n, d=1){
+  if(!isFinite(n)) return '—';
+  return n.toLocaleString('ja-JP', {minimumFractionDigits:d, maximumFractionDigits:d});
 }
 
+function el(name, attrs){
+  const e = document.createElementNS(svgNS, name);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
 
+function arcPoints(R, aStart, aEnd, segs){
+  const pts = [];
+  for(let i=0;i<=segs;i++){
+    const a = aStart + (aEnd-aStart)*i/segs;
+    pts.push([R*Math.sin(a), R*Math.cos(a)]);
+  }
+  return pts;
+}
+
+function pathFromPoints(pts){
+  return pts.map((p,i)=>`${i===0?'M':'L'} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+}
+
+function render(){
+  const topD = parseFloat($('topD').value);
+  const bottomD = parseFloat($('bottomD').value);
+  const h = parseFloat($('height').value);
+  const seamOn = $('seamOn').checked;
+  const seamW = seamOn ? Math.max(0, parseFloat($('seamW').value)||0) : 0;
+
+  const warn = $('warning');
+  warn.style.display = 'none';
+
+  if(!(topD>=0) || !(bottomD>=0) || !(h>0) || (topD===0 && bottomD===0)){
+    warn.style.display = 'block';
+    warn.textContent = '寸法を正しく入力してください（直径は0以上、高さは0より大きい数値）。';
+    while(svg.firstChild) svg.removeChild(svg.firstChild);
+    $('results').innerHTML = '';
+    return;
+  }
+
+  const r1 = topD/2, r2 = bottomD/2;
+  const diff = Math.abs(r2-r1);
+  const slant = Math.sqrt(h*h + diff*diff);
+
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  const g = el('g', {});
+  svg.appendChild(g);
+
+  const PAD = 70;
+  const CANVAS = 800;
+
+  if(diff < 1e-6){
+    // ---- 円筒（同径）: 長方形展開 ----
+    const circumference = Math.PI * topD;
+    const width_mm = circumference;
+    const height_mm = h;
+
+    const scale = Math.min((CANVAS-2*PAD)/width_mm, (CANVAS-2*PAD)/height_mm);
+    svg.setAttribute('viewBox', `0 0 ${CANVAS} ${CANVAS}`);
+
+    const w = width_mm*scale, hh = height_mm*scale;
+    const x0 = (CANVAS-w)/2, y0 = (CANVAS-hh)/2;
+
+    g.appendChild(el('rect',{x:x0,y:y0,width:w,height:hh,fill:'rgba(111,211,247,.06)',stroke:'#6FD3F7','stroke-width':2}));
+
+    if(seamOn && seamW>0){
+      const sw = seamW*scale;
+      g.appendChild(el('rect',{x:x0+w,y:y0,width:sw,height:hh,fill:'rgba(255,180,84,.08)',stroke:'#FFB454','stroke-width':1.4,'stroke-dasharray':'5,4'}));
+    }
+
+    // dimension: width
+    addDim(g, x0, y0-24, x0+w, y0-24, `${fmt(width_mm)} mm (上端・下端 共通円周)`);
+    // dimension: height
+    addDimV(g, x0-24, y0, x0-24, y0+hh, `${fmt(height_mm)} mm`);
+
+    $('results').innerHTML = `
+      <div class="result-row"><span class="k">形状</span><span class="v">円筒（同径）</span></div>
+      <div class="result-row"><span class="k">展開幅（円周）</span><span class="v">${fmt(width_mm)} <small>mm</small></span></div>
+      <div class="result-row"><span class="k">展開高さ</span><span class="v">${fmt(height_mm)} <small>mm</small></span></div>
+    `;
+    return;
+  }
+
+  // ---- 円錐台: 扇形展開 ----
+  const rSmall = Math.min(r1,r2), rLarge = Math.max(r1,r2);
+  const Lsmall = slant * rSmall/diff;
+  const Llarge = Lsmall + slant;
+  const theta = 2*Math.PI*rSmall/Math.max(Lsmall,1e-9) || 2*Math.PI; // rad
+  const thetaEff = rSmall<1e-9 ? (2*Math.PI*diff/slant) : theta; // safe when rSmall=0
+  const half = thetaEff/2;
+  const thetaDeg = thetaEff*180/Math.PI;
+
+  const segs = 90;
+  const outer = arcPoints(Llarge, -half, half, segs);
+  const inner = arcPoints(Lsmall, half, -half, segs); // reversed direction for closed path
+
+  let d = pathFromPoints(outer) + ' ' + pathFromPoints(inner).replace(/^M/, 'L') + ' Z';
+
+  const maxSin = Math.sin(Math.min(half, Math.PI/2));
+  const width_mm = 2*Llarge*maxSin;
+  const height_mm = Llarge;
+
+  const scale = Math.min((CANVAS-2*PAD)/Math.max(width_mm,1e-6), (CANVAS-2*PAD)/Math.max(height_mm,1e-6));
+  svg.setAttribute('viewBox', `0 0 ${CANVAS} ${CANVAS}`);
+
+  const apexX = CANVAS/2;
+  const apexY = PAD + (CANVAS-2*PAD-height_mm*scale)/2;
+
+  const toPx = ([x,y]) => [apexX + x*scale, apexY + y*scale];
+
+  const outerPx = outer.map(toPx);
+  const innerPx = inner.map(toPx);
+  const dPx = pathFromPoints(outerPx) + ' ' + pathFromPoints(innerPx).replace(/^M/, 'L') + ' Z';
+
+  g.appendChild(el('path',{d:dPx, fill:'rgba(111,211,247,.06)', stroke:'#6FD3F7','stroke-width':2, 'stroke-linejoin':'round'}));
+
+  // apex + guide lines
+  const apexPx = [apexX, apexY];
+  const outerLeft = outerPx[0], outerRight = outerPx[outerPx.length-1];
+  g.appendChild(el('line',{x1:apexPx[0],y1:apexPx[1],x2:outerLeft[0],y2:outerLeft[1], stroke:'#3E7C96','stroke-width':1,'stroke-dasharray':'4,4'}));
+  g.appendChild(el('line',{x1:apexPx[0],y1:apexPx[1],x2:outerRight[0],y2:outerRight[1], stroke:'#3E7C96','stroke-width':1,'stroke-dasharray':'4,4'}));
+  g.appendChild(el('circle',{cx:apexPx[0],cy:apexPx[1],r:3,fill:'#FFB454'}));
+
+  // seam flap on right edge
+  if(seamOn && seamW>0){
+    const a = half;
+    const u = [Math.sin(a), Math.cos(a)];
+    const v = [Math.cos(a), -Math.sin(a)]; // outward tangential
+    const pIn = [Lsmall*u[0], Lsmall*u[1]];
+    const pOut = [Llarge*u[0], Llarge*u[1]];
+    const pInF = [pIn[0]+seamW*v[0], pIn[1]+seamW*v[1]];
+    const pOutF = [pOut[0]+seamW*v[0], pOut[1]+seamW*v[1]];
+    const flapPx = [pIn,pOut,pOutF,pInF].map(toPx);
+    g.appendChild(el('polygon',{points:flapPx.map(p=>p.join(',')).join(' '), fill:'rgba(255,180,84,.08)', stroke:'#FFB454','stroke-width':1.2,'stroke-dasharray':'5,4'}));
+  }
+
+  // labels
+  addLabel(g, apexPx[0], apexPx[1]-14, `θ=${fmt(thetaDeg,1)}°`);
+
+  const topIsSmaller = r1 <= r2;
+  const innerName = topIsSmaller ? '上端' : '下端';
+  const outerName = topIsSmaller ? '下端' : '上端';
+  const innerRightPx = innerPx[0];
+  const outerRightPx = outerPx[outerPx.length-1];
+  addRadialDim(g, apexPx, innerRightPx, outerRightPx,
+    `中心→${innerName}  R${fmt(Lsmall)}`,
+    `${innerName}-${outerName}間  L${fmt(slant)}(母線長)`);
+
+  const innerCirc = 2*Math.PI*rSmall;
+  const outerCirc = 2*Math.PI*rLarge;
+  const outerMidPx = outerPx[Math.floor(segs/2)];
+  addLabel(g, outerMidPx[0], outerMidPx[1]+18, `${outerName}円周  ${fmt(outerCirc)} mm`);
+  if(Lsmall > 1){
+    const innerMidPx = innerPx[Math.floor(segs/2)];
+    addLabel(g, innerMidPx[0], innerMidPx[1]-10, `${innerName}円周  ${fmt(innerCirc)} mm`);
+  }
+
+  $('results').innerHTML = `
+    <div class="result-row"><span class="k">形状</span><span class="v">円錐台（テーパー）</span></div>
+    <div class="result-row"><span class="k">母線長 (斜辺)</span><span class="v">${fmt(slant)} <small>mm</small></span></div>
+    <div class="result-row"><span class="k">展開角度 θ</span><span class="v">${fmt(thetaDeg,2)} <small>°</small></span></div>
+    <div class="result-row"><span class="k">内側半径（小円側）</span><span class="v">${fmt(Lsmall)} <small>mm</small></span></div>
+    <div class="result-row"><span class="k">外側半径（大円側）</span><span class="v">${fmt(Llarge)} <small>mm</small></span></div>
+    <div class="result-row"><span class="k">上端円周</span><span class="v">${fmt(Math.PI*topD)} <small>mm</small></span></div>
+    <div class="result-row"><span class="k">下端円周</span><span class="v">${fmt(Math.PI*bottomD)} <small>mm</small></span></div>
+  `;
+}
+
+function addRadialDim(g, apexPx, midPx, endPx, labelA, labelB){
+  const dx = endPx[0]-apexPx[0], dy = endPx[1]-apexPx[1];
+  const len = Math.hypot(dx,dy) || 1;
+  const ux = dx/len, uy = dy/len;
+  let perp = [uy, -ux];
+  if(perp[0] < 0){ perp = [-perp[0], -perp[1]]; }
+  const OFF = 40;
+  const off = p => [p[0]+perp[0]*OFF, p[1]+perp[1]*OFF];
+  const apexOff = off(apexPx), midOff = off(midPx), endOff = off(endPx);
+
+  [[apexPx,apexOff],[midPx,midOff],[endPx,endOff]].forEach(([a,b])=>{
+    g.appendChild(el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#3E7C96','stroke-width':1,'stroke-dasharray':'3,3'}));
+  });
+  g.appendChild(el('line',{x1:apexOff[0],y1:apexOff[1],x2:endOff[0],y2:endOff[1],stroke:'#6FD3F7','stroke-width':1.2}));
+
+  const tickLen = 6;
+  const tdir = [-uy, ux];
+  [apexOff, midOff, endOff].forEach(p=>{
+    g.appendChild(el('line',{x1:p[0]-tdir[0]*tickLen,y1:p[1]-tdir[1]*tickLen,x2:p[0]+tdir[0]*tickLen,y2:p[1]+tdir[1]*tickLen,stroke:'#6FD3F7','stroke-width':1.2}));
+  });
+
+  const mid1 = [(apexOff[0]+midOff[0])/2, (apexOff[1]+midOff[1])/2];
+  const mid2 = [(midOff[0]+endOff[0])/2, (midOff[1]+endOff[1])/2];
+  const tOff = 10;
+  [[mid1,labelA],[mid2,labelB]].forEach(([m,txt])=>{
+    const t = el('text',{x:m[0]+perp[0]*tOff, y:m[1]+perp[1]*tOff, fill:'#FFB454','font-family':'JetBrains Mono, monospace','font-size':11.5,'text-anchor':'start','dominant-baseline':'middle'});
+    t.textContent = txt;
+    g.appendChild(t);
+  });
+}
+
+function addLabel(g, x, y, text){
+  const t = el('text',{x, y, fill:'#FFB454', 'font-family':'JetBrains Mono, monospace','font-size':13,'text-anchor':'middle'});
+  t.textContent = text;
+  g.appendChild(t);
+}
+
+function addDim(g, x1, y, x2, y2, text){
+  g.appendChild(el('line',{x1,y1:y,x2,y2,stroke:'#6FD3F7','stroke-width':1}));
+  g.appendChild(el('line',{x1,y1:y-5,x2:x1,y2:y+5,stroke:'#6FD3F7','stroke-width':1}));
+  g.appendChild(el('line',{x1:x2,y1:y-5,x2,y2:y+5,stroke:'#6FD3F7','stroke-width':1}));
+  const t = el('text',{x:(x1+x2)/2, y:y-8, fill:'#FFB454','font-family':'JetBrains Mono, monospace','font-size':12,'text-anchor':'middle'});
+  t.textContent = text;
+  g.appendChild(t);
+}
+function addDimV(g, x, y1, x2, y2, text){
+  g.appendChild(el('line',{x1:x,y1,x2,y2,stroke:'#6FD3F7','stroke-width':1}));
+  g.appendChild(el('line',{x1:x-5,y1,x2:x+5,y2:y1,stroke:'#6FD3F7','stroke-width':1}));
+  g.appendChild(el('line',{x1:x-5,y1:y2,x2:x+5,y2,stroke:'#6FD3F7','stroke-width':1}));
+  const t = el('text',{x:x-10, y:(y1+y2)/2, fill:'#FFB454','font-family':'JetBrains Mono, monospace','font-size':12,'text-anchor':'end'});
+  t.textContent = text;
+  g.appendChild(t);
+}
+
+['topD','bottomD','height','seamOn','seamW'].forEach(id=>{
+  $(id).addEventListener('input', render);
+  $(id).addEventListener('change', render);
+});
+
+$('downloadBtn').addEventListener('click', ()=>{
+  const serializer = new XMLSerializer();
+  let source = serializer.serializeToString(svg);
+  if(!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)){
+    source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+  }
+  const blob = new Blob([source], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '円錐台展開図.svg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+$('printBtn').addEventListener('click', ()=>{ window.print(); });
+
+render();
 </script>
-
-
 </body>
-
 </html>
